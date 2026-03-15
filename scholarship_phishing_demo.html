@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Detection System - Scholarship Email Scanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header h1 { 
+            color: #00d4ff; 
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        .header p {
+            color: #b0c4de;
+            font-size: 1.1em;
+        }
+        .card { 
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 212, 255, 0.2);
+        }
+        .card-title {
+            color: #00d4ff;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .icon { font-size: 1.2em; }
+        .alert-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #ff0000;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        .alert-box strong { color: #fff; }
+        .email-example { 
+            background: rgba(40, 44, 52, 0.9);
+            border: 2px solid #ff6b6b;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .email-header { 
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+            padding: 8px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 5px;
+        }
+        .red-flag {
+            display: inline-block;
+            background: #ff0000;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .highlight-danger {
+            background: rgba(255, 0, 0, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        .verification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .step-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .step-card:hover {
+            transform: scale(1.05);
+        }
+        .step-number {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .step-card h3 { color: #fff; margin-bottom: 8px; font-size: 1.1em; }
+        .step-card p { color: #e0e0e0; font-size: 0.9em; }
+        input, textarea { 
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(20, 25, 40, 0.8);
+            color: #e0e0e0;
+            transition: border-color 0.3s ease;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+        textarea { min-height: 120px; resize: vertical; font-family: inherit; }
+        label { color: #00d4ff; font-weight: bold; display: block; margin-top: 15px; }
+        button { 
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #0a0e27;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 212, 255, 0.5);
+            background: linear-gradient(135deg, #00e5ff 0%, #00b8e6 100%);
+        }
+        .risk-meter {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(20, 25, 40, 0.8);
+            border-radius: 10px;
+            display: none;
+        }
+        .risk-bar {
+            height: 30px;
+            background: #1a1f3a;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .risk-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .risk-low { background: linear-gradient(90deg, #00ff88 0%, #00cc6a 100%); }
+        .risk-medium { background: linear-gradient(90deg, #ffd700 0%, #ffaa00 100%); }
+        .risk-high { background: linear-gradient(90deg, #ff4444 0%, #cc0000 100%); }
+        .indicators-list {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #ff6b6b;
+        }
+        .indicator-item {
+            padding: 8px 0;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .highlighted-text {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(20, 25, 40, 0.9);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+        }
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .tip-card {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: #0a0e27;
+        }
+        .tip-card h3 { margin-bottom: 10px; }
+        .tip-card p { font-size: 0.95em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Phishing Detection System</h1>
+            <p>Advanced Scholarship Email Scanner & Cybersecurity Awareness Platform</p>
+        </div>
+
+        <div class="alert-box">
+            <strong>⚠️ Security Alert:</strong> Cybercriminals target students with fake scholarship emails to steal personal information and money. This tool helps you identify and avoid these scams.
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📧</span>
+                Phishing Email Example
+            </div>
+            <div class="email-example">
+                <div class="email-header">
+                    From: scholarships.office@gmail.com 
+                    <span class="red-flag">🚩 SUSPICIOUS SENDER</span>
+                </div>
+                <div class="email-header">
+                    Subject: <span class="highlight-danger">URGENT</span>: You've Won $5,000 Scholarship!
+                    <span class="red-flag">🚩 URGENT LANGUAGE</span>
+                </div>
+                <p style="margin-top: 15px; color: #e0e0e0;">
+                    Dear Student,<br><br>
+                    Congratulations! You have been selected for our exclusive $5,000 scholarship program. 
+                    <span class="highlight-danger">ACT NOW</span> - this offer expires in 24 hours!<br><br>
+                    To claim your scholarship, please pay a small <span class="highlight-danger">processing fee</span> of $50. 
+                    <span class="red-flag">🚩 PAYMENT REQUEST</span><br><br>
+                    Click here to proceed: <span class="highlight-danger">http://bit.ly/free-scholarship-2024</span> 
+                    <span class="red-flag">🚩 SUSPICIOUS LINK</span><br><br>
+                    Best regards,<br>
+                    Scholarship Committee
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">✅</span>
+                Phishing Detection Framework
+            </div>
+            <div class="verification-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>🔍 Check Sender</h3>
+                    <p>Verify the email domain. Legitimate scholarships use official .edu or .org domains</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>📝 Inspect Content</h3>
+                    <p>Look for urgent language, threats, or pressure tactics</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>🌐 Verify Website</h3>
+                    <p>Search for the scholarship on the official institution website</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>🔗 Check Links</h3>
+                    <p>Hover over links to see the actual URL before clicking</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h3>💰 Payment Red Flag</h3>
+                    <p>Real scholarships NEVER ask for processing fees</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">6</div>
+                    <h3>📞 Confirm Direct</h3>
+                    <p>Contact your school's financial aid office to verify</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">🔍</span>
+                Phishing Risk Scanner
+            </div>
+            <label for="sender">Sender Email Address:</label>
+            <input type="email" id="sender" placeholder="e.g., scholarships@university.edu">
+            
+            <label for="message">Email Message Content:</label>
+            <textarea id="message" placeholder="Paste the email content here for analysis..."></textarea>
+            
+            <button onclick="analyzeEmail()">🔎 Analyze Email</button>
+            
+            <div id="riskMeter" class="risk-meter">
+                <h3 style="color: #00d4ff; margin-bottom: 15px;">Risk Assessment</h3>
+                <div class="risk-bar">
+                    <div id="riskFill" class="risk-fill"></div>
+                </div>
+                <div id="indicators" class="indicators-list"></div>
+                <div id="highlightedText" class="highlighted-text"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">💡</span>
+                Cybersecurity Safety Tips
+            </div>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h3>🔒 Protect Personal Info</h3>
+                    <p>Never share SSN, bank details, or passwords via email</p>
+                </div>
+                <div class="tip-card">
+                    <h3>🤔 Think Before Clicking</h3>
+                    <p>Hover over links to preview URLs before clicking</p>
+                </div>
+                <div class="tip-card">
+                    <h3>📧 Verify Sender</h3>
+                    <p>Check if the email address matches the official organization</p>
+                </div>
+                <div class="tip-card">
+                    <h3>⏰ Ignore Urgency</h3>
+                    <p>Scammers create false urgency. Take time to verify</p>
+                </div>
+                <div class="tip-card">
+                    <h3>💸 No Fees for Scholarships</h3>
+                    <p>Legitimate scholarships never require payment</p>
+                </div>
+                <div class="tip-card">
+                    <h3>📞 Contact Directly</h3>
+                    <p>When in doubt, contact the organization through official channels</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function analyzeEmail() {
+            const sender = document.getElementById('sender').value.toLowerCase();
+            const message = document.getElementById('message').value;
+            const messageLower = message.toLowerCase();
+            
+            const suspiciousDomains = ['gmail', 'yahoo', 'hotmail', 'outlook', 'protonmail'];
+            const suspiciousKeywords = [
+                'urgent', 'act now', 'expires', 'limited time', 'immediate action',
+                'processing fee', 'payment', 'fee', 'claim now', 'verify account',
+                'confirm identity', 'suspended', 'unusual activity', 'click here',
+                'congratulations', 'winner', 'selected', 'prize'
+            ];
+            
+            let riskScore = 0;
+            let indicators = [];
+            
+            // Check sender domain
+            const hasSuspiciousDomain = suspiciousDomains.some(domain => sender.includes(domain));
+            if (hasSuspiciousDomain && sender) {
+                riskScore += 30;
+                indicators.push('⚠️ Suspicious email domain detected (Gmail/Yahoo/Hotmail)');
+            }
+            
+            // Check for suspicious keywords
+            const foundKeywords = [];
+            suspiciousKeywords.forEach(keyword => {
+                if (messageLower.includes(keyword)) {
+                    foundKeywords.push(keyword);
+                }
+            });
+            
+            if (foundKeywords.length > 0) {
+                riskScore += foundKeywords.length * 10;
+                indicators.push(`⚠️ Found ${foundKeywords.length} suspicious keyword(s): ${foundKeywords.slice(0, 5).join(', ')}`);
+            }
+            
+            // Check for URLs
+            if (messageLower.includes('http') || messageLower.includes('bit.ly') || messageLower.includes('click here')) {
+                riskScore += 20;
+                indicators.push('⚠️ Contains suspicious links or shortened URLs');
+            }
+            
+            // Check for money-related terms
+            if (messageLower.includes('$') || messageLower.includes('money') || messageLower.includes('bank')) {
+                riskScore += 15;
+                indicators.push('⚠️ Contains financial/payment references');
+            }
+            
+            // Cap risk score at 100
+            riskScore = Math.min(riskScore, 100);
+            
+            // Display results
+            const riskMeter = document.getElementById('riskMeter');
+            const riskFill = document.getElementById('riskFill');
+            const indicatorsDiv = document.getElementById('indicators');
+            const highlightedDiv = document.getElementById('highlightedText');
+            
+            riskMeter.style.display = 'block';
+            riskFill.style.width = riskScore + '%';
+            
+            // Determine risk level
+            let riskLevel, riskClass;
+            if (riskScore < 30) {
+                riskLevel = 'LOW RISK';
+                riskClass = 'risk-low';
+            } else if (riskScore < 60) {
+                riskLevel = 'MEDIUM RISK';
+                riskClass = 'risk-medium';
+            } else {
+                riskLevel = 'HIGH RISK';
+                riskClass = 'risk-high';
+            }
+            
+            riskFill.className = 'risk-fill ' + riskClass;
+            riskFill.textContent = riskLevel + ' (' + riskScore + '%)';
+            
+            // Display indicators
+            if (indicators.length > 0) {
+                indicatorsDiv.innerHTML = '<strong>Detected Phishing Indicators:</strong><br>' + 
+                    indicators.map(ind => '<div class="indicator-item">' + ind + '</div>').join('');
+            } else {
+                indicatorsDiv.innerHTML = '<div style="color: #00ff88;"><strong>✓ No obvious phishing indicators detected</strong><br>Always verify important communications through official channels.</div>';
+            }
+            
+            // Highlight suspicious words in message
+            if (message) {
+                let highlightedMessage = message;
+                foundKeywords.forEach(keyword => {
+                    const regex = new RegExp('(' + keyword + ')', 'gi');
+                    highlightedMessage = highlightedMessage.replace(regex, '<span class="highlight-danger">$1</span>');
+                });
+                highlightedDiv.innerHTML = '<strong style="color: #00d4ff;">Highlighted Suspicious Content:</strong><br><br>' + highlightedMessage;
+            }
+        }
+    </script>
+</body>
+</html>
